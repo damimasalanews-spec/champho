@@ -3,7 +3,7 @@ import { createWordGrid, normalizeGuess, scoreWord } from './word-grid-rules.js?
 
 (() => {
   'use strict';
-  const PLAYERS = [
+  const ALL_PLAYERS = [
     { id: 'champ',  name: 'Champ',  color: '#50e8ef' },
     { id: 'poker',  name: 'Poker',  color: '#54a8ff' },
     { id: 'kalkal', name: 'Kalkal', color: '#bd78ff' },
@@ -13,12 +13,26 @@ import { createWordGrid, normalizeGuess, scoreWord } from './word-grid-rules.js?
     { id: 'bibek',  name: 'Bibek',  color: '#fbbf24' },
     { id: 'shreya', name: 'Shreya', color: '#a78bfa' }
   ];
-  /* The three seats that are not the player. They play themselves from the bot
-     takeover loop further down; this list is the single place that decides it, so
-     turning a bot seat into a real opponent later means removing its id here and
-     letting the server own that seat instead. */
-  const BOT_IDS = ['poker', 'kalkal', 'jess', 'sabin', 'anjali', 'bibek', 'shreya'];
+  /* The lobby passes ?team=2 or ?team=4. The old Go Wild client ignored this
+     completely because all eight cards were baked into the HTML. Keep one full
+     roster, then derive the active table before any round state is created. */
+  const TEAM_SIZE = new URLSearchParams(location.search).get('team') === '4' ? 4 : 2;
+  const ACTIVE_IDS = TEAM_SIZE === 4
+    ? ALL_PLAYERS.map((player) => player.id)
+    : ['champ', 'poker', 'kalkal', 'jess'];
+  const PLAYERS = ALL_PLAYERS.filter((player) => ACTIVE_IDS.includes(player.id));
+  const BOT_IDS = PLAYERS.filter((player) => player.id !== 'champ').map((player) => player.id);
   const HUMAN_ID = 'champ';
+
+  document.body.classList.add(TEAM_SIZE === 4 ? 'seats-8' : 'seats-4');
+  document.querySelectorAll('.gwx-seat[data-player]').forEach((seat) => {
+    seat.hidden = !ACTIVE_IDS.includes(seat.dataset.player);
+  });
+  const tableCount = document.querySelector('.gwx-connected span');
+  if (tableCount) tableCount.textContent = `${PLAYERS.length} players at the table`;
+  const huntTitle = document.querySelector('.gwx-hunt-title small');
+  if (huntTitle) huntTitle.textContent = `Go Wild · ${TEAM_SIZE}v${TEAM_SIZE} Word Hunt`;
+  document.title = `Go Wild ${TEAM_SIZE}v${TEAM_SIZE} — Champ Word`;
 
   /* ---- the signed-in player ------------------------------------------------
      The lobby owns the account; the board only needs a name for the bottom seat
@@ -78,7 +92,9 @@ import { createWordGrid, normalizeGuess, scoreWord } from './word-grid-rules.js?
      bottom-right, kalkal top-right, poker top-left. The player holding the
      most coins always opens the round, then the turn keeps travelling this
      cycle — from each seat to the next one round the table. */
-  const SEAT_CYCLE = ['champ', 'jess', 'kalkal', 'poker'];
+  const SEAT_CYCLE_4 = ['champ', 'jess', 'kalkal', 'poker'];
+  const SEAT_CYCLE_8 = ['champ', 'jess', 'anjali', 'shreya', 'bibek', 'sabin', 'poker', 'kalkal'];
+  const SEAT_CYCLE = TEAM_SIZE === 4 ? SEAT_CYCLE_8 : SEAT_CYCLE_4;
   let TURN_ORDER = SEAT_CYCLE.slice();
   const BOT_SKILL = 0.85;
   let turnState = null;   /* { index, endsAt, tick, botTimer } */
@@ -225,46 +241,8 @@ import { createWordGrid, normalizeGuess, scoreWord } from './word-grid-rules.js?
       .sort((a, b) => Math.abs(purseOf(a.id) - champCoins) - Math.abs(purseOf(b.id) - champCoins))[0]?.id || null;
   }
 
-  /* Optional head-to-head side event. It observes normal valid finds and
-     awards a separate bonus; it never changes the 30-word coin calculation. */
-  const DUEL_BONUS = 300;
-  const DUEL_MS = 30000;
-  let activeDuel = null;
-  let duelTimer = 0;
-  function finishDuel(winnerId, reason) {
-    if (!activeDuel) return;
-    const duel = activeDuel;
-    activeDuel = null;
-    window.clearInterval(duelTimer);
-    duelTimer = 0;
-    if (winnerId && round && !round.ended) {
-      round.scores[winnerId].coins += DUEL_BONUS;
-      notify('DUEL WON · ' + nameOf(winnerId) + ' earns +' + DUEL_BONUS + ' bonus coins · ' + reason, 'bounty', 4200);
-      addCinematicFeedEvent(nameOf(winnerId) + ' won the Head-to-Head Duel and earned a ' + DUEL_BONUS + '-coin bonus.', 'success');
-      renderScores();
-    } else {
-      notify('DUEL DRAW · no bonus awarded', 'info', 3200);
-      addCinematicFeedEvent('Head-to-Head Duel ended in a draw.', 'info');
-    }
-    renderCompetition();
-  }
-  function startDuel() {
-    if (!round || round.ended || activeDuel || isOut(HUMAN_ID)) return;
-    const rivalId = closestRivalId();
-    if (!rivalId) { notify('No active rival is available for a duel.', 'info'); return; }
-    activeDuel = { players: [HUMAN_ID, rivalId], endsAt: Date.now() + DUEL_MS };
-    addCinematicFeedEvent(nameOf(HUMAN_ID) + ' challenged ' + nameOf(rivalId) + ' to a 30-second Head-to-Head Duel. First valid word wins +' + DUEL_BONUS + ' bonus coins.', 'bounty');
-    notify('DUEL STARTED · ' + nameOf(HUMAN_ID) + ' vs ' + nameOf(rivalId) + ' · first valid word wins +' + DUEL_BONUS, 'bounty', 4200);
-    duelTimer = window.setInterval(() => {
-      if (!activeDuel) return;
-      const left = Math.max(0, Math.ceil((activeDuel.endsAt - Date.now()) / 1000));
-      const status = document.querySelector('[data-duel-status]');
-      if (status) status.textContent = nameOf(activeDuel.players[0]) + ' vs ' + nameOf(activeDuel.players[1]) + ' · ' + left + 's';
-      if (left <= 0) finishDuel(null, 'time expired');
-    }, 250);
-    renderCompetition();
-  }
-
+  /* The table is one shared Word Hunt. There is no side duel or bonus economy
+     competing with the eight-seat table. */
   function renderCompetition() {
     if (!round) return;
     let panel = $('competitionHud');
@@ -312,7 +290,7 @@ import { createWordGrid, normalizeGuess, scoreWord } from './word-grid-rules.js?
       seat.classList.toggle('has-revenge', Boolean(round.revengeTargets && round.revengeTargets[seat.dataset.player]));
     });
     panel.classList.toggle('is-robbery', inRobbery());
-    // Head-to-head duel removed: the 8-player table is the whole competition.
+    // The main Word Hunt is the only competition on this table.
   }
 
   /* Both marks are about the next word, not the last one: the seat that will
@@ -1764,9 +1742,7 @@ import { createWordGrid, normalizeGuess, scoreWord } from './word-grid-rules.js?
   }
 
   function resetRound() {
-    window.clearInterval(duelTimer);
-    duelTimer = 0;
-    activeDuel = null;
+    // No secondary duel timer; round reset only clears the shared turn loop.
     /* presentation only: a celebration still in flight belongs to the board being
        replaced. Without this its letters keep floating over the new grid at the
        old coordinates until their own timers expire. */

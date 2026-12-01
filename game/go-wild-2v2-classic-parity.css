@@ -1,0 +1,221 @@
+/* ===========================================================================
+   GO WILD — CLASSIC PARITY
+   Loaded last. Selectors are anchored on #table (the <main> that owns every
+   seat) because the earlier sheets win on class count, not on order: a rule
+   like ".gwx-table .gwx-seat" outranks "html body .gwx-seat" no matter which
+   file it sits in. An id settles it.
+   =========================================================================== */
+
+/* ---------- the alpine table, same as Classic ---------- */
+#table,
+.gwx-table {
+  background: #123 url("../assets/background.png") center 62% / cover no-repeat !important;
+}
+
+/* ---------- seat = Classic plate ---------- */
+#table .gwx-seat {
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-transform: none !important;
+  transform: none !important;
+  z-index: 30 !important;
+}
+
+#table .gwx-seat .gwx-player-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 4px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  grid-template-columns: none !important;
+  grid-template-rows: none !important;
+}
+
+#table .gwx-seat .gwx-avatar {
+  position: relative !important;
+  width: 66px !important;
+  height: 66px !important;
+  min-width: 66px !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  border: 3px solid var(--seat-ring, #5bd6ff) !important;
+  box-shadow: 0 0 0 3px rgba(6, 33, 63, 0.6), 0 8px 18px rgba(0, 0, 0, 0.5) !important;
+  background: rgba(6, 33, 63, 0.45) !important;
+}
+
+#table .gwx-seat .gwx-avatar-art {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 27px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5) !important;
+  border: 0 !important;
+}
+
+#table .gwx-seat .status-dot,
+#table .gwx-seat .gwx-player-status { display: none !important; }
+
+#table .gwx-seat .gwx-player-info {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 0 !important;
+  min-width: 0 !important;
+}
+
+#table .gwx-seat .gwx-player-info strong {
+  display: inline-block !important;
+  padding: 2px 11px !important;
+  border-radius: 8px !important;
+  background: rgba(6, 33, 63, 0.8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.01em !important;
+  white-space: nowrap !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55) !important;
+}
+
+#table .gwx-seat .gwx-seat-coins {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+
+#table .gwx-seat .gwx-seat-coins b,
+#table .gwx-seat .gwx-seat-coins > small {
+  display: inline-block !important;
+  border-radius: 999px !important;
+  padding: 1px 9px !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  line-height: 1.6 !important;
+}
+
+#table .gwx-seat .gwx-seat-coins b {
+  background: rgba(6, 33, 63, 0.72) !important;
+  border: 1px solid rgba(251, 191, 36, 0.65) !important;
+  color: #ffd66b !important;
+}
+
+#table .gwx-seat .gwx-seat-coins > small {
+  background: rgba(6, 33, 63, 0.58) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #d7e6ff !important;
+}
+
+/* ---------- the ring ---------- */
+@media (min-width: 1101px) {
+  #table .gwx-seat.q8-1 { left: 176px !important; top: 104px !important; }
+  #table .gwx-seat.q8-2 { left: 40px !important; top: 232px !important; }
+  #table .gwx-seat.q8-4 { left: 40px !important; top: 372px !important; }
+  #table .gwx-seat.q8-6 { left: 40px !important; top: 512px !important; }
+  #table .gwx-seat.q8-3 { right: 40px !important; top: 232px !important; }
+  #table .gwx-seat.q8-5 { right: 40px !important; top: 372px !important; }
+  #table .gwx-seat.q8-7 { right: 40px !important; top: 512px !important; }
+  #table .gwx-seat.bottom {
+    left: 50% !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 22px !important;
+    -webkit-transform: translateX(-50%) !important;
+    transform: translateX(-50%) !important;
+  }
+  #table .gwx-seat.bottom .gwx-avatar { width: 58px !important; height: 58px !important; min-width: 58px !important; }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  #table .gwx-seat.q8-1 { left: 118px !important; top: 96px !important; }
+  #table .gwx-seat.q8-2 { left: 18px !important; top: 236px !important; }
+  #table .gwx-seat.q8-4 { left: 18px !important; top: 358px !important; }
+  #table .gwx-seat.q8-6 { left: 18px !important; top: 480px !important; }
+  #table .gwx-seat.q8-3 { right: 18px !important; top: 236px !important; }
+  #table .gwx-seat.q8-5 { right: 18px !important; top: 358px !important; }
+  #table .gwx-seat.q8-7 { right: 18px !important; top: 480px !important; }
+  #table .gwx-seat .gwx-avatar { width: 54px !important; height: 54px !important; min-width: 54px !important; }
+  #table .gwx-seat.bottom { left: 50% !important; right: auto !important; bottom: 16px !important; transform: translateX(-50%) !important; }
+}
+
+/* no side duel on an eight-player table */
+#gwxDuelPanel, .gwx-duel-panel { display: none !important; }
+/* the old card painted a glow + accent rail through pseudo elements */
+#table .gwx-seat .gwx-player-card::before,
+#table .gwx-seat .gwx-player-card::after,
+#table .gwx-seat::before,
+#table .gwx-seat::after {
+  display: none !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* your own plate: bottom of the left rail, clear of the word input */
+@media (min-width: 1101px) {
+  #table .gwx-seat.bottom {
+    left: 40px !important;
+    right: auto !important;
+    top: 648px !important;
+    bottom: auto !important;
+    transform: none !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  #table .gwx-seat.bottom {
+    left: 18px !important;
+    right: auto !important;
+    top: 598px !important;
+    bottom: auto !important;
+    transform: none !important;
+  }
+}
+/* ---------- decisive overrides ---------- */
+/* Two dark gradients sat between the table and the room, which is why the
+   alpine background looked like flat navy. */
+#table.gwx-table::before,
+#table.gwx-table::after,
+.gwx-table::before,
+.gwx-table::after {
+  background: none !important;
+  background-image: none !important;
+}
+#table#table.gwx-table {
+  background: url("assets/background.png") center 62% / cover no-repeat #1e5f8f !important;
+}
+
+/* your own plate: pinned explicitly, no inherited bottom/translate */
+#table#table .gwx-seat.bottom {
+  left: 40px !important;
+  right: auto !important;
+  top: 636px !important;
+  bottom: auto !important;
+  -webkit-transform: none !important;
+  transform: none !important;
+}
